@@ -2,17 +2,21 @@
 
 **Turn informal Hindi/Hinglish cooking videos & voice notes into structured, reproducible recipes — with confidence flags on vague measurements.**
 
+**Demo video:** `<YouTube link to be added>`
+
 ## Problem Statement
-Family recipes in Indian kitchens are rarely written down. They live in spoken intuition: *"thoda ghee, itna sa chini, jab tak khushboo na aaye."* **Andaaz Se** bridges generational cooking knowledge and everyday usability by transcribing Hindi/Hinglish narration, sampling key video frames, and using multimodal AI to convert vague *andaaz* phrases into concrete measurements with transparent confidence badges (`High`, `Medium`, `Low`).
+Family recipes in Indian kitchens are rarely written down. They live in spoken intuition: *"thoda ghee, itna sa chini, jab tak khushboo na aaye."* **Andaaz Se** bridges generational cooking knowledge and everyday usability by transcribing Hindi/Hinglish narration, optionally sampling key video frames, and using multimodal AI to convert vague *andaaz* phrases into concrete measurements with transparent, self-explanatory confidence badges (**Exact**, **Estimated**, **Andaaz (guess)**).
 
 ## Features
-- **Hindi/Hinglish Voice & Video to Structured Recipe:** Drag-and-drop `MP4`, `MOV`, `MP3`, or `WAV` (direct presigned S3 upload) with live 5-step status polling and extracted video frames paired beside steps.
-- **"What She Said vs. What It Means" Decoder:** Side-by-side mapping of spoken Hindi/Hinglish phrases (`"ek chutki elaichi"`, `"mutthi bhar khoya"`) to exact quantities and confidence badges.
+- **Hindi/Hinglish Voice & Video to Structured Recipe:** Drag-and-drop `MP4`, `MOV`, `MP3`, or `WAV` (direct presigned S3 upload) with live 5-step status polling and optional extracted video frames paired beside steps.
+- **Self-Explanatory Confidence Badges & Legend:** Every recipe displays a 3-chip legend (**Exact**: *"Exact amount she said"*, **Estimated**: *"Reasonable estimate"*, **Andaaz (guess)**: *"Vague amount, we guessed. Adjust to taste."*) plus a one-line summary (`"X exact, Y estimated, Z andaaz (check these)"`).
+- **"What She Said vs. What It Means" Decoder:** Side-by-side mapping (`SHE SAID` → `WHAT IT MEANS` → `HOW SURE`) of spoken Hindi/Hinglish phrases (`"ek chutki elaichi"`, `"mutthi bhar khoya"`) with tap-to-expand explanations.
+- **"Plan My Cooking" Scaler:** Scale by **number of people** (stepper + typed input), **portion size** (`0.75x` / `1x` / `1.25x`), and **extra for leftovers** (`0%` / `+10%` / `+20%`), or switch to **Make a target amount** (`kg` / `liters`). Rounds to friendly kitchen fractions (`1/4`, `1/2`, `2/3`), scales cook time sub-linearly, warns to cook in batches when `scale > 3`, and flags low-confidence ingredients as `"approx, adjust to taste"` when scaling.
 - **Nutrition Estimates with Andaaz Ranges:** Per-ingredient and per-serving calories, protein, carbs, and fat with ±30% uncertainty ranges for low-confidence items, live recomputation on scaling/edits, and a clear disclaimer.
 - **Family Cookbook & Share Card:** Tag recipes with **Cook's name** (e.g. *Nani*, *Dadi*) and **Occasion** (*Diwali*, *Lohri*, *Winter*, *Everyday*), browse grouped collections, and export a print-friendly PDF or WhatsApp-ready **Share Card** featuring her original quotes.
-- **Smart Shopping List:** Client-side categorized grocery list (*Produce*, *Dairy & Ghee*, *Spices*, *Dry Goods*, *Other*) with strike-through checkboxes, *"approximate, buy a little extra"* flags on low-confidence items, and live scaling.
-- **Bilingual Hindi Toggle (`en → hi`):** Amazon Translate converts structured recipe fields into Devanagari Hindi while preserving `original_phrase` untouched.
-- **Inline Editing, Servings Scaler & Clarify Prompt:** Edit any quantity inline, rescale servings (skipping low-confidence *andaaz* items with a note), or clarify up to 2 low-confidence ingredients.
+- **Smart Shopping List:** Client-side categorized grocery list (*Produce*, *Dairy & Ghee*, *Spices*, *Dry Goods*, *Other*) with strike-through checkboxes, *"Andaaz (guess) — approximate, buy a little extra"* flags, and live scaling.
+- **Bilingual Hindi Toggle (`en → hi`):** Amazon Translate converts structured recipe fields into Devanagari Hindi while preserving `original_phrase` and numeric values untouched.
+- **Inline Editing & Clarify Prompt:** Edit any quantity inline or clarify up to 2 low-confidence ingredients.
 
 ---
 
@@ -26,7 +30,7 @@ flowchart LR
     U -->|"Direct Upload (MP4/MOV/MP3/WAV)"| S3["Amazon S3 (MediaBucket)"]
     U -->|"POST /jobs/{id}/start"| API
     API --> L2["Lambda: start_pipeline"]
-    L2 -->|"ffmpeg 4-6 frames"| S3
+    L2 -->|"Optional ffmpeg layer (4-6 frames)"| S3
     L2 -->|"hi-IN + Custom Vocab"| TR["Amazon Transcribe"]
     TR -->|"State Change"| EB["Amazon EventBridge"]
     EB --> L3["Lambda: on_transcribe_complete"]
@@ -80,26 +84,37 @@ Open `http://localhost:5173`. Click **"Try Sample: Dadi's Winter Gajar ka Halwa"
 ```powershell
 cd backend
 sam build
-sam deploy --guided --region ap-southeast-2 --parameter-overrides BedrockModelId="apac.amazon.nova-pro-v1:0"
+sam deploy --guided --region ap-southeast-2 --parameter-overrides "LlmProvider=gemini GeminiApiKey=<your key> GeminiModelId=gemini-3.5-flash-lite"
 ```
-Note the `ApiEndpoint` output from `sam deploy`.
+> **Security note:** Never commit `GeminiApiKey`, `.env`, `frontend/.env`, or `backend/samconfig.toml` to git (all are listed in `.gitignore`). Note the `ApiEndpoint` output from `sam deploy`.
 
-### 2. Deploy Frontend to AWS Amplify Hosting
-1. Set `VITE_API_BASE_URL` to your `ApiEndpoint` URL (see `.env.example`).
-2. Build locally (`cd frontend; npm run build`) or connect the repo to **AWS Amplify Hosting** with `frontend` as the app root and `npm run build` / `dist` as the output directory.
+### 2. Frontend Setup (Optional: AWS Amplify Hosting)
+The SAM stack (`backend/template.yaml`) deploys the backend API, S3 bucket, DynamoDB table, EventBridge rule, and Lambdas; **AWS Amplify Hosting** and **`FfmpegLayerArn`** (for Lambda video frame extraction) are optional and not provisioned by default in the live stack.
+1. Set `VITE_API_BASE_URL` in `frontend/.env` to your `ApiEndpoint` URL (see `.env.example`) and run `npm run dev` locally, **or**
+2. Optionally connect the repo to **AWS Amplify Hosting** with `frontend` as the app root and `npm run build` / `dist` as the output directory.
 
-### Estimated AWS Cost
-Designed to stay within the **AWS Free Tier** for hackathon/prototype usage (API Gateway HTTP API, Lambda, DynamoDB On-Demand, S3 with 30-day lifecycle expiry on `uploads/`, Transcribe 60 min/mo free tier, Amplify Hosting). Only Amazon Bedrock token usage incurs pay-as-you-go charges (~$0.10–$0.50 for ~50 recipes). See [docs/architecture.md](docs/architecture.md) for the full breakdown.
+### Estimated Cost
+- **AWS Free Tier:** API Gateway (HTTP API), AWS Lambda, DynamoDB On-Demand, S3 (with 30-day lifecycle expiry on `uploads/`), Amazon Transcribe (60 min/mo free tier), and Amazon Translate stay within AWS Free Tier limits for hackathon/prototype usage.
+- **LLM Structuring:** Amazon Bedrock (`apac.amazon.nova-pro-v1:0`) is wired in `backend/template.yaml` as the primary provider, but is currently blocked on this AWS account (`ValidationException: Operation not allowed`). Active structuring uses **Gemini 3.5 Flash-Lite** (`LLM_PROVIDER=gemini`), which is billed separately by Google (Gemini API free/pay-as-you-go tier).
 
 ---
 
 ## Where AWS Fits
-- **Amazon S3:** Direct browser-to-S3 uploads via presigned PUT URLs (up to ~100 MB) + extracted video frame storage + 30-day lifecycle cleanup.
+- **Amazon S3:** Direct browser-to-S3 uploads via presigned PUT URLs (up to ~100 MB) + optional extracted video frame storage + 30-day lifecycle cleanup.
 - **Amazon Transcribe:** `hi-IN` speech-to-text with a custom culinary vocabulary (`ghee`, `halwa`, `kadhai`, `tadka`, `jeera`, `elaichi`, `gajar`, `khoya`, etc.) and automatic language-identification fallback (`hi-IN` / `en-IN`) for heavy Hinglish.
 - **Amazon EventBridge:** Event-driven trigger on `Transcribe Job State Change` (`COMPLETED` / `FAILED`) so Lambdas never idle waiting for transcription.
-- **Amazon Bedrock + Gemini Fallback (`LLM_PROVIDER`):** Amazon Bedrock (`apac.amazon.nova-pro-v1:0`) is wired as the primary multimodal structuring provider, with automatic fallback to **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`, via REST JSON mode) on `ValidationException` / `AccessDenied`. Currently `LLM_PROVIDER` defaults to `gemini` while Bedrock account access is pending; both providers share the exact same system prompt, JSON schema validator, and one-retry repair loop.
-- **Amazon DynamoDB:** Single-table design (`AndaazSeTable`) storing job status and structured recipes indexed by anonymous session ID (ready for Amazon Cognito drop-in).
-- **AWS SAM + API Gateway (HTTP API) + AWS Lambda (Python 3.12) + AWS Amplify Hosting:** Serverless, zero-idle-cost deployment.
+- **Amazon Bedrock + Gemini Fallback (`LLM_PROVIDER`):** Amazon Bedrock (`apac.amazon.nova-pro-v1:0`) is wired as the primary multimodal structuring provider, with automatic fallback to **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`, via REST JSON mode) on `ValidationException` / `AccessDenied`. Currently `LLM_PROVIDER` defaults to `gemini` while Bedrock account access is blocked on this account; both providers share the exact same system prompt, JSON schema validator, and multi-stage retry loop.
+- **Amazon Translate:** On-demand `en → hi` recipe translation while keeping `original_phrase` and numbers untouched.
+- **Amazon DynamoDB:** Single-table design (`AndaazSeTable`) storing job status, structured recipes, Family Cookbook tags, and cached translations indexed by anonymous session ID (ready for Amazon Cognito drop-in).
+- **AWS SAM + API Gateway (HTTP API) + AWS Lambda (Python 3.12):** Serverless backend (Amplify Hosting optional for frontend).
+
+---
+
+## Known Limitations
+- **Amazon Bedrock Blocked on Current Account:** Bedrock `Converse` returns `ValidationException: Operation not allowed` on the deployment account, so the live stack runs on `LlmProvider=gemini`.
+- **Hinglish Transcription Variance:** Amazon Transcribe `hi-IN` can occasionally misspell code-switched English words in Devanagari, though the LLM structuring step generally recovers culinary intent.
+- **Estimated Nutrition:** Calories and macros are LLM-estimated from `grams_estimate` (with ±30% ranges on `Andaaz (guess)` items) and are not medical or dietary advice.
+- **Optional Video Frame Extraction:** `FfmpegLayerArn` defaults to empty (`""`) in `backend/template.yaml`; without an `ffmpeg` Lambda layer attached, video uploads skip frame extraction gracefully and structure from transcript alone.
 
 ---
 
