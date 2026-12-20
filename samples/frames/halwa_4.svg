@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4c0519"/>
+      <stop offset="100%" stop-color="#1f070e"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#bg4)"/>
+  <ellipse cx="160" cy="105" rx="115" ry="48" fill="#292524" stroke="#78716c" stroke-width="4"/>
+  <ellipse cx="160" cy="104" rx="94" ry="35" fill="#c2410c"/>
+  <circle cx="135" cy="102" r="9" fill="#fef3c7" opacity="0.85"/>
+  <circle cx="172" cy="98" r="11" fill="#fde68a" opacity="0.85"/>
+  <circle cx="192" cy="110" r="7" fill="#fef3c7" opacity="0.8"/>
+  <text x="16" y="28" fill="#ffe4e6" font-family="sans-serif" font-size="13" font-weight="600">01:00 · Khoya &amp; sugar melting in</text>
+</svg>

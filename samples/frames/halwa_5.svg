@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <defs>
+    <linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7c2d12"/>
+      <stop offset="100%" stop-color="#271108"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#bg5)"/>
+  <circle cx="160" cy="105" r="56" fill="#fef3c7" stroke="#d97706" stroke-width="4"/>
+  <circle cx="160" cy="105" r="44" fill="#dc2626" opacity="0.9"/>
+  <ellipse cx="145" cy="96" rx="7" ry="4" fill="#fde68a" transform="rotate(-20 145 96)"/>
+  <ellipse cx="175" cy="100" rx="7" ry="4" fill="#fde68a" transform="rotate(25 175 100)"/>
+  <ellipse cx="160" cy="116" rx="6" ry="3.5" fill="#fef3c7"/>
+  <text x="16" y="28" fill="#fef3c7" font-family="sans-serif" font-size="13" font-weight="600">01:15 · Garnished with roasted nuts</text>
+</svg>

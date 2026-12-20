@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#431407"/>
+      <stop offset="100%" stop-color="#1c0a04"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#bg2)"/>
+  <ellipse cx="160" cy="105" rx="115" ry="48" fill="#292524" stroke="#78716c" stroke-width="4"/>
+  <ellipse cx="160" cy="104" rx="96" ry="36" fill="#ea580c"/>
+  <ellipse cx="160" cy="100" rx="82" ry="28" fill="#f97316"/>
+  <path d="M100 96 Q130 85 160 98 T220 96" stroke="#fed7aa" stroke-width="3" fill="none" opacity="0.6"/>
+  <text x="16" y="28" fill="#ffedd5" font-family="sans-serif" font-size="13" font-weight="600">00:24 · Grated red carrots sizzling</text>
+</svg>

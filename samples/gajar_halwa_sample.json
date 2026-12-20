@@ -1,0 +1,138 @@
+{
+  "recipe_id": "sample-gajar-halwa",
+  "session_id": "demo",
+  "title": "Dadi's Winter Gajar ka Halwa",
+  "title_hi": "दादी का सर्दियों वाला गाजर का हलवा",
+  "cook_name": "Dadi",
+  "occasion": "Winter",
+  "source_type": "video",
+  "created_at": "2026-12-18T09:00:00Z",
+  "transcript": "Sardiyon mein laal gajar aa gayi hain, toh aaj hum bana rahe hain ghar ka gajar ka halwa. Dekho, kadhai mein pehle thoda sa ghee daal do, lagbhag do-teen chammach. Jab ghee garam ho jaaye, tab kaddukas ki hui ek kilo laal gajar daal do aur medium aanch par bhoono jab tak paani na sookh jaaye aur khushboo na aane lage. Ab ismein andaaz se doodh daal do, aadha liter ke aas-paas, aur dheemi aanch par pakne do. Jab doodh aadha reh jaaye, tab chini daalo — itna sa chini, matlab aadhi katori se thoda zyada, apne swaad ke hisaab se. Phir ismein mutthi bhar khoya tod ke daal do, aur ek chutki elaichi powder. Aakhir mein upar se thode se kaju aur badam ghee mein bhun ke daal do. Bas, garma-garam halwa taiyaar hai!",
+  "recipe": {
+    "title": "Dadi's Winter Gajar ka Halwa",
+    "servings": 4,
+    "prep_time_min": 15,
+    "cook_time_min": 40,
+    "ingredients": [
+      {
+        "name": "Red carrots (laal gajar), grated",
+        "original_phrase": "ek kilo laal gajar",
+        "quantity": 1.0,
+        "unit": "kg",
+        "grams_estimate": 1000,
+        "confidence": "high",
+        "note": "Winter red carrots (Delhi carrots) are sweeter and brighter than orange carrots.",
+        "nutrition": {"calories_kcal": 410, "protein_g": 9.3, "carbs_g": 96.0, "fat_g": 2.4}
+      },
+      {
+        "name": "Desi ghee",
+        "original_phrase": "thoda sa ghee, lagbhag do-teen chammach",
+        "quantity": 2.5,
+        "unit": "tbsp",
+        "grams_estimate": 38,
+        "confidence": "medium",
+        "note": "Estimated 2–3 tablespoons based on narration and kadhai coating seen in frame 1.",
+        "nutrition": {"calories_kcal": 342, "protein_g": 0.0, "carbs_g": 0.0, "fat_g": 38.0}
+      },
+      {
+        "name": "Full-cream milk (doodh)",
+        "original_phrase": "andaaz se doodh, aadha liter ke aas-paas",
+        "quantity": 500,
+        "unit": "ml",
+        "grams_estimate": 515,
+        "confidence": "medium",
+        "note": "Approximate half-liter; simmer until reduced by half.",
+        "nutrition": {"calories_kcal": 310, "protein_g": 16.0, "carbs_g": 24.0, "fat_g": 17.0}
+      },
+      {
+        "name": "Sugar (chini)",
+        "original_phrase": "itna sa chini, aadhi katori se thoda zyada",
+        "quantity": 0.65,
+        "unit": "cup",
+        "grams_estimate": 130,
+        "confidence": "low",
+        "note": "Vague bowl measure ('aadhi katori se thoda zyada'); adjust to carrot sweetness.",
+        "nutrition": {"calories_kcal": 503, "protein_g": 0.0, "carbs_g": 130.0, "fat_g": 0.0}
+      },
+      {
+        "name": "Khoya (mawa), crumbled",
+        "original_phrase": "mutthi bhar khoya",
+        "quantity": 80,
+        "unit": "g",
+        "grams_estimate": 80,
+        "confidence": "low",
+        "note": "Handful ('mutthi bhar') varies by hand size; ~75–90 g is typical for 1 kg carrots.",
+        "nutrition": {"calories_kcal": 252, "protein_g": 11.6, "carbs_g": 16.4, "fat_g": 16.0}
+      },
+      {
+        "name": "Green cardamom powder (elaichi)",
+        "original_phrase": "ek chutki elaichi powder",
+        "quantity": 0.25,
+        "unit": "tsp",
+        "grams_estimate": 1,
+        "confidence": "low",
+        "note": "One pinch ('ek chutki') for aroma.",
+        "nutrition": {"calories_kcal": 3, "protein_g": 0.1, "carbs_g": 0.7, "fat_g": 0.1}
+      },
+      {
+        "name": "Cashews & almonds (kaju-badam), chopped",
+        "original_phrase": "thode se kaju aur badam",
+        "quantity": 3,
+        "unit": "tbsp",
+        "grams_estimate": 30,
+        "confidence": "low",
+        "note": "Lightly roasted in ghee for garnish.",
+        "nutrition": {"calories_kcal": 170, "protein_g": 5.8, "carbs_g": 7.5, "fat_g": 14.2}
+      }
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "instruction": "Heat desi ghee in a heavy-bottomed kadhai over medium heat until shimmering.",
+        "duration_min": 2,
+        "visual_cue": "Ghee melts and coats the base of the kadhai",
+        "frame_index": 0
+      },
+      {
+        "n": 2,
+        "instruction": "Add grated red carrots and sauté on medium heat until moisture evaporates and a sweet aroma rises.",
+        "duration_min": 12,
+        "visual_cue": "Carrots turn deep glossy orange-red and shrink in volume",
+        "frame_index": 1
+      },
+      {
+        "n": 3,
+        "instruction": "Pour in full-cream milk and simmer gently, stirring occasionally until milk reduces by half.",
+        "duration_min": 15,
+        "visual_cue": "Bubbling milk thickens around the carrots",
+        "frame_index": 2
+      },
+      {
+        "n": 4,
+        "instruction": "Stir in sugar, crumbled khoya, and a pinch of cardamom powder; cook until glossy and thick.",
+        "duration_min": 8,
+        "visual_cue": "Halwa leaves the sides of the kadhai and ghee glistens at edges",
+        "frame_index": 3
+      },
+      {
+        "n": 5,
+        "instruction": "Top with ghee-roasted cashews and almonds and serve piping hot.",
+        "duration_min": 3,
+        "visual_cue": "Golden roasted nuts scattered over rich red halwa",
+        "frame_index": 4
+      }
+    ],
+    "tips": [
+      "Use seasonal red winter carrots (laal gajar) for natural sweetness so you need less sugar.",
+      "Cook on medium-low heat after adding milk so it doesn't scorch at the bottom of the kadhai.",
+      "Always crumble khoya finely so it melts evenly into the halwa."
+    ]
+  },
+  "frames": [
+    {"index": 0, "timestamp_sec": 8, "caption": "Ghee warming in heavy kadhai", "url": "/samples/frames/halwa_1.svg"},
+    {"index": 1, "timestamp_sec": 24, "caption": "Grated red carrots sizzling", "url": "/samples/frames/halwa_2.svg"},
+    {"index": 2, "timestamp_sec": 42, "caption": "Simmering in full-cream milk", "url": "/samples/frames/halwa_3.svg"},
+    {"index": 3, "timestamp_sec": 60, "caption": "Khoya & sugar melting in", "url": "/samples/frames/halwa_4.svg"},
+    {"index": 4, "timestamp_sec": 75, "caption": "Garnished with roasted nuts", "url": "/samples/frames/halwa_5.svg"}
+  ]
+}

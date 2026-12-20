@@ -1,0 +1,12 @@
+{
+  "name": "andaaz-se",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "dev:backend": "backend\\.venv\\Scripts\\python.exe backend\\local_server.py",
+    "test": "backend\\.venv\\Scripts\\python.exe -m pytest backend\\tests -v",
+    "test:frontend": "node --test frontend\\src\\utils\\scaling.test.js"
+  }
+}

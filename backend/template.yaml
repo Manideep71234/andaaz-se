@@ -1,0 +1,349 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Andaaz Se - Voice & Video-to-Structured-Recipe pipeline for Hindi/Hinglish home cooking.
+  AWS Free-Tier friendly serverless architecture (HTTP API, Python 3.12 Lambdas, S3, DynamoDB, Transcribe, Bedrock).
+
+Parameters:
+  LlmProvider:
+    Type: String
+    Default: gemini
+    AllowedValues: [bedrock, gemini]
+    Description: Primary LLM provider for recipe structuring (bedrock or gemini; defaults to gemini while Bedrock access is pending)
+  BedrockModelId:
+    Type: String
+    Default: apac.amazon.nova-pro-v1:0
+    Description: Multimodal Amazon Bedrock model ID available in ap-southeast-2
+  GeminiApiKey:
+    Type: String
+    Default: ""
+    NoEcho: true
+    Description: Optional Gemini API key for LLM_PROVIDER=gemini or automatic Bedrock fallback
+  GeminiModelId:
+    Type: String
+    Default: gemini-3.5-flash-lite
+    Description: Gemini Flash model ID for REST JSON structuring
+  TranscribeVocabName:
+    Type: String
+    Default: andaaz-se-cooking-vocab
+    Description: Custom Amazon Transcribe vocabulary name for Hindi/Hinglish culinary terms
+  FfmpegLayerArn:
+    Type: String
+    Default: ""
+    Description: Optional ARN of an ffmpeg Lambda Layer for video frame extraction
+  AllowedOrigin:
+    Type: String
+    Default: "*"
+    Description: CORS allowed origin (set to Amplify Hosting URL in production)
+
+Conditions:
+  HasFfmpegLayer: !Not [!Equals [!Ref FfmpegLayerArn, ""]]
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 30
+    MemorySize: 256
+    Environment:
+      Variables:
+        MOCK_AWS: "false"
+        S3_BUCKET: !Ref MediaBucket
+        DYNAMODB_TABLE: !Ref AndaazSeTable
+        LLM_PROVIDER: !Ref LlmProvider
+        BEDROCK_MODEL_ID: !Ref BedrockModelId
+        GEMINI_API_KEY: !Ref GeminiApiKey
+        GEMINI_MODEL_ID: !Ref GeminiModelId
+        TRANSCRIBE_VOCAB_NAME: !Ref TranscribeVocabName
+        MAX_UPLOAD_MB: "100"
+
+Resources:
+  AndaazSeApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref AllowedOrigin
+        AllowHeaders:
+          - Content-Type
+          - Authorization
+          - X-Session-Id
+        AllowMethods:
+          - GET
+          - POST
+          - PATCH
+          - OPTIONS
+
+  MediaBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders: ["*"]
+            AllowedMethods: [GET, PUT, HEAD]
+            AllowedOrigins: [!Ref AllowedOrigin]
+            ExposedHeaders: [ETag]
+            MaxAge: 3600
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireRawUploadsAfter30Days
+            Prefix: uploads/
+            Status: Enabled
+            ExpirationInDays: 30
+
+  AndaazSeTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  GetUploadUrlFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: functions.get_upload_url.app.lambda_handler
+      Policies:
+        - S3WritePolicy:
+            BucketName: !Ref MediaBucket
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AndaazSeTable
+      Events:
+        ApiEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AndaazSeApi
+            Path: /upload-url
+            Method: POST
+
+  StartPipelineFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: functions.start_pipeline.app.lambda_handler
+      Timeout: 120
+      MemorySize: 1024
+      Layers: !If
+        - HasFfmpegLayer
+        - [!Ref FfmpegLayerArn]
+        - !Ref AWS::NoValue
+      Policies:
+        - S3CrudPolicy:
+            BucketName: !Ref MediaBucket
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AndaazSeTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - transcribe:StartTranscriptionJob
+                - transcribe:GetVocabulary
+                - transcribe:CreateVocabulary
+              Resource: "*"
+      Events:
+        ApiEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AndaazSeApi
+            Path: /jobs/{job_id}/start
+            Method: POST
+
+  StructureRecipeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: functions.structure_recipe.app.lambda_handler
+      Timeout: 90
+      MemorySize: 512
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref MediaBucket
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AndaazSeTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+                - bedrock:Converse
+              Resource: "*"
+
+  OnTranscribeCompleteFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: functions.on_transcribe_complete.app.lambda_handler
+      Timeout: 60
+      Environment:
+        Variables:
+          STRUCTURE_FUNCTION_NAME: !Ref StructureRecipeFunction
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref MediaBucket
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AndaazSeTable
+        - LambdaInvokePolicy:
+            FunctionName: !Ref StructureRecipeFunction
+        - Statement:
+            - Effect: Allow
+              Action:
+                - transcribe:GetTranscriptionJob
+              Resource: "*"
+      Events:
+        TranscribeStateChange:
+          Type: EventBridgeRule
+          Properties:
+            Pattern:
+              source:
+                - aws.transcribe
+              detail-type:
+                - Transcribe Job State Change
+              detail:
+                TranscriptionJobStatus:
+                  - COMPLETED
+                  - FAILED
+
+  GetStatusFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: functions.get_status.app.lambda_handler
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref AndaazSeTable
+      Events:
+        ApiEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AndaazSeApi
+            Path: /jobs/{job_id}/status
+            Method: GET
+
+  GetRecipeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: functions.get_recipe.app.lambda_handler
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref MediaBucket
+        - DynamoDBReadPolicy:
+            TableName: !Ref AndaazSeTable
+      Events:
+        ApiEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AndaazSeApi
+            Path: /recipes/{recipe_id}
+            Method: GET
+
+  UpdateRecipeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: functions.update_recipe.app.lambda_handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AndaazSeTable
+      Events:
+        ApiEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AndaazSeApi
+            Path: /recipes/{recipe_id}
+            Method: PATCH
+
+  ListRecipesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: functions.list_recipes.app.lambda_handler
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref MediaBucket
+        - DynamoDBReadPolicy:
+            TableName: !Ref AndaazSeTable
+      Events:
+        ApiEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AndaazSeApi
+            Path: /recipes
+            Method: GET
+
+  ClarifyFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: functions.clarify.app.lambda_handler
+      Timeout: 60
+      MemorySize: 512
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AndaazSeTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+                - bedrock:Converse
+              Resource: "*"
+      Events:
+        ApiEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AndaazSeApi
+            Path: /recipes/{recipe_id}/clarify
+            Method: POST
+
+  TranslateRecipeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: functions.translate_recipe.app.lambda_handler
+      Timeout: 30
+      MemorySize: 256
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AndaazSeTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - translate:TranslateText
+              Resource: "*"
+      Events:
+        ApiEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AndaazSeApi
+            Path: /recipes/{recipe_id}/translate
+            Method: POST
+
+Outputs:
+  ApiEndpoint:
+    Description: HTTP API endpoint URL
+    Value: !Sub "https://${AndaazSeApi}.execute-api.${AWS::Region}.amazonaws.com"
+  MediaBucketName:
+    Description: S3 bucket for uploaded media and extracted frames
+    Value: !Ref MediaBucket
+  TableName:
+    Description: DynamoDB table name
+    Value: !Ref AndaazSeTable

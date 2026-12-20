@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    background-color: #fffaf3;
+    color: #292524;
+  }
+
+  h1, h2, .font-display {
+    font-family: 'Playfair Display', 'Noto Sans Devanagari', Georgia, serif;
+  }
+}
+
+@media print {
+  @page {
+    margin: 10mm;
+  }
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+  }
+  .print-card {
+    box-shadow: none !important;
+    border: 1px solid #d6d3d1 !important;
+  }
+  .print-compact {
+    padding: 0.75rem 1rem !important;
+  }
+  .print-compact-space > * + * {
+    margin-top: 0.75rem !important;
+  }
+  .print-avoid-break {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "recipe_id": "sample-tadka-dal",
+  "session_id": "demo",
+  "title": "Ghar Wali Yellow Tadka Dal",
+  "title_hi": "घर वाली पीली तड़का दाल",
+  "cook_name": "Nani",
+  "occasion": "Everyday",
+  "source_type": "audio",
+  "created_at": "2026-12-17T18:30:00Z",
+  "transcript": "Ek katori toor dal ko dho ke cooker mein daal do, teen katori paani aur ek chammach haldi aur swaad anusaar namak ke saath teen seeti lagao. Tadke ke liye chhoti kadhai mein thoda ghee garam karo, ek chammach jeera daalo jab tak tadakne na lage, phir do sabut laal mirch, thoda sa hing, aur barik kata lehsun daal ke sunehra bhoono. Upar se garam dal par tadka daal do.",
+  "recipe": {
+    "title": "Ghar Wali Yellow Tadka Dal",
+    "servings": 3,
+    "prep_time_min": 10,
+    "cook_time_min": 20,
+    "ingredients": [
+      {
+        "name": "Toor dal (split pigeon peas)",
+        "original_phrase": "ek katori toor dal",
+        "quantity": 1,
+        "unit": "cup",
+        "grams_estimate": 180,
+        "confidence": "medium",
+        "note": "Standard Indian katori is ~150–180 g dry dal.",
+        "nutrition": {"calories_kcal": 617, "protein_g": 40.1, "carbs_g": 113.0, "fat_g": 2.7}
+      },
+      {
+        "name": "Water",
+        "original_phrase": "teen katori paani",
+        "quantity": 3,
+        "unit": "cups",
+        "grams_estimate": 720,
+        "confidence": "high",
+        "note": "3:1 water-to-dal ratio for pressure cooking.",
+        "nutrition": {"calories_kcal": 0, "protein_g": 0.0, "carbs_g": 0.0, "fat_g": 0.0}
+      },
+      {
+        "name": "Turmeric powder (haldi)",
+        "original_phrase": "ek chammach haldi",
+        "quantity": 0.5,
+        "unit": "tsp",
+        "grams_estimate": 2,
+        "confidence": "medium",
+        "note": "Half teaspoon is standard for 1 cup dal.",
+        "nutrition": {"calories_kcal": 6, "protein_g": 0.2, "carbs_g": 1.3, "fat_g": 0.1}
+      },
+      {
+        "name": "Salt (namak)",
+        "original_phrase": "swaad anusaar namak",
+        "quantity": 1,
+        "unit": "tsp",
+        "grams_estimate": 6,
+        "confidence": "low",
+        "note": "To taste ('swaad anusaar'); start with 1 tsp.",
+        "nutrition": {"calories_kcal": 0, "protein_g": 0.0, "carbs_g": 0.0, "fat_g": 0.0}
+      },
+      {
+        "name": "Desi ghee",
+        "original_phrase": "thoda ghee",
+        "quantity": 1.5,
+        "unit": "tbsp",
+        "grams_estimate": 21,
+        "confidence": "low",
+        "note": "Enough to temper jeera and garlic.",
+        "nutrition": {"calories_kcal": 189, "protein_g": 0.0, "carbs_g": 0.0, "fat_g": 21.0}
+      },
+      {
+        "name": "Cumin seeds (jeera)",
+        "original_phrase": "ek chammach jeera",
+        "quantity": 1,
+        "unit": "tsp",
+        "grams_estimate": 3,
+        "confidence": "high",
+        "note": "Let crackle before adding garlic.",
+        "nutrition": {"calories_kcal": 11, "protein_g": 0.5, "carbs_g": 1.3, "fat_g": 0.7}
+      },
+      {
+        "name": "Asafoetida (hing)",
+        "original_phrase": "thoda sa hing",
+        "quantity": 0.125,
+        "unit": "tsp",
+        "grams_estimate": 0.5,
+        "confidence": "low",
+        "note": "A small pinch ('thoda sa').",
+        "nutrition": {"calories_kcal": 1, "protein_g": 0.0, "carbs_g": 0.3, "fat_g": 0.0}
+      },
+      {
+        "name": "Garlic (lehsun), finely chopped",
+        "original_phrase": "barik kata lehsun",
+        "quantity": 4,
+        "unit": "cloves",
+        "grams_estimate": 12,
+        "confidence": "low",
+        "note": "Estimated 4 cloves for 1 cup dal tadka.",
+        "nutrition": {"calories_kcal": 18, "protein_g": 0.8, "carbs_g": 4.0, "fat_g": 0.1}
+      }
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "instruction": "Wash toor dal and pressure cook with water, turmeric, and salt for 3 whistles.",
+        "duration_min": 12,
+        "visual_cue": "Dal turns soft and creamy when mashed lightly"
+      },
+      {
+        "n": 2,
+        "instruction": "Heat ghee in a small tadka pan and add cumin seeds until they crackle.",
+        "duration_min": 2,
+        "visual_cue": "Jeera splutters and turns aromatic"
+      },
+      {
+        "n": 3,
+        "instruction": "Add whole red chillies, a pinch of hing, and chopped garlic; fry until golden.",
+        "duration_min": 3,
+        "visual_cue": "Garlic edges turn golden brown without burning"
+      },
+      {
+        "n": 4,
+        "instruction": "Pour the sizzling tadka directly over the hot dal and cover for 2 minutes.",
+        "duration_min": 3,
+        "visual_cue": "Tadka sizzles on contact and aromas infuse"
+      }
+    ],
+    "tips": [
+      "Add hing after jeera crackles so it doesn't burn.",
+      "Covering the pot immediately after pouring tadka locks in the smoky garlic aroma."
+    ]
+  },
+  "frames": []
+}
